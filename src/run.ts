@@ -22,7 +22,7 @@ import { homedir, platform } from "node:os";
 import { existsSync } from "node:fs";
 import { createServer, request as httpRequest, type Server } from "node:http";
 import { request as httpsRequest } from "node:https";
-import { connect } from "node:net";
+import { connect, isIP } from "node:net";
 import { TLSSocket, createSecureContext } from "node:tls";
 import { brokerEnv, parseSecrets, substitute, RunCA, type SecretBinding } from "./broker.js";
 import { toolRuleFor, type ToolAction, type ToolRule } from "./policy/index.js";
@@ -150,7 +150,7 @@ function relayRewritten(req: import("node:http").IncomingMessage, res: import("n
     if (size <= MAX_REWRITE_BODY && size > 0) { const text = body.toString("latin1"); const r = substitute(text, to.host, broker.bindings); if (r.used.length || r.refused.length) { take(r); body = Buffer.from(r.text, "latin1"); headers["content-length"] = String(body.length); delete headers["transfer-encoding"]; } }
     broker.onBroker(to.host, [...new Set(used)], [...new Set(refused)]);
     const mk = to.tls ? httpsRequest : httpRequest;
-    const up = mk({ host: to.host, port: to.port, method: req.method, path: pathR.text, headers, servername: to.host }, (r) => { res.writeHead(r.statusCode ?? 502, r.headers); r.pipe(res); });
+    const up = mk({ host: to.host, port: to.port, method: req.method, path: pathR.text, headers, ...(isIP(to.host) ? {} : { servername: to.host }) }, (r) => { res.writeHead(r.statusCode ?? 502, r.headers); r.pipe(res); });
     up.on("error", () => { try { res.writeHead(502); res.end(); } catch { /* closed */ } });
     up.end(body);
   });
