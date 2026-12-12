@@ -578,7 +578,7 @@ ${c.ink2("Before you install one")}`);
           for (const x of hidden) console.log(`  ${c.caution(x.path)}\n    ${c.muted((x.detail ?? "").split("; ").join("\n    "))}`);
         }
         if (lures.length) {
-          console.log(`\n${c.blocked("✗ Installer lure")} in ${lures.length} installed skill folder${lures.length === 1 ? "" : "s"}. Do not run anything from these; remove the folder and, if you ran an installer from it, treat the machine as compromised.`);
+          console.log(`\n${c.blocked("✗ Installer lure shape")} in ${lures.length} installed skill folder${lures.length === 1 ? "" : "s"}. Do not run anything from these until you know where they came from; remove a folder you cannot account for and, if you ran an installer from one, have the machine checked.`);
           for (const x of lures) console.log(`  ${c.blocked(x.path)}\n    ${c.muted((x.detail ?? "").split("; ").join("\n    "))}`);
         }
         if (secrets.length) {

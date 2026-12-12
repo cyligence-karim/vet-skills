@@ -121,7 +121,7 @@ export async function buildInventory(opts: { home?: string; project?: string; co
 
   const other: Inventory["other_findings"] = [];
   for (const sec of secrets) if (!claimed.has(sec)) other.push({ kind: "credential in a config file", file: sec.path, detail: sec.detail ?? sec.name, fix: "rotate it, then reference an environment variable" });
-  for (const l of comps.filter((x) => x.kind === "lure")) other.push({ kind: "installer lure", file: l.path, detail: l.detail ?? l.name, fix: "do not run anything from this folder; remove it" });
+  for (const l of comps.filter((x) => x.kind === "lure")) other.push({ kind: "installer lure", file: l.path, detail: l.detail ?? l.name, fix: "do not run anything from this folder until you know where it came from; remove it if you do not" });
   for (const h of comps.filter((x) => x.kind === "instructions" && / \(hidden text\)$/.test(x.name))) other.push({ kind: "hidden instructions", file: h.path, detail: h.detail ?? "", fix: "open the file and remove the text you did not write" });
 
   const order = Object.keys(AGENT_LABEL);
@@ -199,7 +199,7 @@ export function renderReach(inv: Inventory): string {
 export function nextStep(inv: Inventory): string {
   const t = inv.totals;
   const lure = inv.other_findings.find((o) => o.kind === "installer lure");
-  if (lure) return `remove ${lure.file}; it matches a malware delivery pattern.`;
+  if (lure) return `look at ${lure.file}: it has the installer lure shape (an archive, a binary or a disguised script where a skill should hold instructions and scripts). Remove it unless you know where it came from.`;
   if (t.blocked) return "remove the server with a blocked verdict (marked above).";
   if (t.plaintext) return "run `vet-skills secrets migrate` to move the credentials written in config files into the guard's store (and rotate any that were shared or committed).";
   if (t.not_guarded) return `run \`vet-skills guard install\` to put ${plural(t.not_guarded, "local server")} under the guard. It starts by recording; nothing is blocked until a policy says so.`;

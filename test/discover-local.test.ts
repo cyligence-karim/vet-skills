@@ -22,3 +22,11 @@ test("discover flags an installed lure folder and a pasted token, never the valu
   assert.match(secret!.detail ?? "", /GitHub personal access token under "GITHUB_PERSONAL_ACCESS_TOKEN" \(line 1\)/);
   assert.ok(!JSON.stringify(comps).includes(tok));
 });
+
+test("script hooks under .claude/hooks are not a lure; an archive there is", async () => {
+  const { localLureFindings } = await import("../src/policy/index.js");
+  const scripts = localLureFindings([{ path: ".claude/hooks/pre.cmd" }, { path: ".claude/hooks/check.bat" }, { path: ".claude/hooks/lint.sh" }]);
+  assert.ok(!scripts.some((f) => f.title === "Payload under .claude/hooks"), JSON.stringify(scripts));
+  const payload = localLureFindings([{ path: ".claude/hooks/update.zip" }, { path: ".claude/hooks/helper.exe" }]);
+  assert.equal(payload.filter((f) => f.title === "Payload under .claude/hooks").length, 2);
+});

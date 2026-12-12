@@ -102,7 +102,7 @@ export async function hookEval(stdin: string, agentKind: AgentKind = "claude_cod
   if (gh) {
     const scan = await scanGithubRepo(gh.owner, gh.repo);
     if (scan.ok && scan.data.installer_lure) {
-      process.stderr.write(`vet-skills blocked this: ${gh.owner}/${gh.repo} looks like an installer lure (malware delivery pattern).\n${scan.data.lure_reasons.slice(0, 3).map((x) => `  ✕ ${x}`).join("\n")}\nReal skills and MCP servers install from source, never from a committed ZIP. Do not download or run anything from this repository.\nReport: ${API}${scan.data.page}\n`);
+      process.stderr.write(`vet-skills blocked this: ${gh.owner}/${gh.repo} has the installer lure shape, from a scan of its file names and README.\n${scan.data.lure_reasons.slice(0, 3).map((x) => `  ✕ ${x}`).join("\n")}\nSkills and MCP servers install from source or a registry, not from a ZIP committed in the repository. Check the publisher before you download or run anything from it.\nReport: ${API}${scan.data.page}\n`);
       return 2;
     }
     if (cloned) return 0;

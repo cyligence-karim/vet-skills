@@ -85,7 +85,7 @@ function lureComponent(abs: string, rel: string, scope: "user" | "project"): Com
   const found = localLureFindings(skillFiles(abs));
   if (!found.length) return [];
   const critical = found.some((f) => f.severity === "critical");
-  const name = critical ? "Installer lure (malware delivery pattern)" : "Suspicious files in skill folder";
+  const name = critical ? "Installer lure shape" : "Suspicious files in skill folder";
   return [{ kind: "lure", name, path: rel, scope, agent: "any", envKeys: [], headerKeys: [], detail: found.slice(0, 6).map((f) => `${f.title}: ${f.path}`).join("; ") }];
 }
 

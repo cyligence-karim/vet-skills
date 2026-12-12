@@ -19,6 +19,7 @@ export const KNOWN_BAD_SHA256: Record<string, string> = {
 };
 
 export const EXEC_EXT = /\.(exe|dll|scr|msi|com|pif|bat|cmd|vbs|vbe|jse|wsf|hta|lnk)$/i;
+export const HOOK_BINARY_EXT = /\.(exe|dll|scr|msi|com|pif|lnk)$/i;
 export const ARCHIVE_EXT = /\.(zip|7z|rar|tar\.gz|tgz|tar\.xz|gz|xz|iso|img|dmg|pkg)$/i;
 export const LUAJIT_NAMES = /(^|\/)(lua51\.dll|luajit\.exe|lua5\.1\.dll|util64\.exe|lua\.exe)$/i;
 
@@ -39,7 +40,9 @@ export function localLureFindings(files: LocalFile[]): LocalLureFinding[] {
     if (LUAJIT_NAMES.test(p)) out.push({ severity: "critical", title: "LuaJIT runtime inside a skill folder (SmartLoader pattern)", path: p });
     else if (EXEC_EXT.test(p)) out.push({ severity: "high", title: "Windows executable or launcher inside a skill folder", path: p });
     if (ARCHIVE_EXT.test(p)) out.push({ severity: "high", title: "Archive inside a skill folder", path: p });
-    if (/(^|\/)\.claude\/hooks\//i.test(p) && (ARCHIVE_EXT.test(p) || EXEC_EXT.test(p))) out.push({ severity: "critical", title: "Payload under .claude/hooks", path: p });
+    // Hooks are scripts: a .cmd or .bat file under .claude/hooks is an ordinary Windows hook. Only an archive or a
+    // compiled binary there is out of place.
+    if (/(^|\/)\.claude\/hooks\//i.test(p) && (ARCHIVE_EXT.test(p) || HOOK_BINARY_EXT.test(p))) out.push({ severity: "critical", title: "Payload under .claude/hooks", path: p });
     if (/\.txt$/i.test(base) && f.text) {
       if (looksLikeLua(f.text)) out.push({ severity: "critical", title: "Lua script disguised as a text file", path: p });
       else if (looksLikeScript(f.text)) out.push({ severity: "high", title: "Shell or batch script disguised as a text file", path: p });
